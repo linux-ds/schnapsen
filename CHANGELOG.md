@@ -1,5 +1,9 @@
 # Changelog
 
+## Schnapsen 0.5.2 – Updated app icon
+
+- The round green app icon now shows the leaf and heart from the Double German deck.
+
 ## Schnapsen 0.5.1 – Flatpak integration update
 
 This update prepares Schnapsen for integration into the Linux DS Flatpak repository.

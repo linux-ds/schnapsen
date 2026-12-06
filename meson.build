@@ -1,4 +1,4 @@
-project('schnapsen', version: '0.5.1')
+project('schnapsen', version: '0.5.2')
 
 app_id = 'org.linuxds.Schnapsen'
 cargo = find_program('cargo')

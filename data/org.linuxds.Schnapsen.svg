@@ -1,9 +1,18 @@
 <!-- Schnapsen application icon by the Schnapsen contributors. SPDX-License-Identifier: CC-BY-SA-4.0 -->
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
   <defs>
-    <linearGradient id="felt" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+    <linearGradient id="felt" x2="0" y2="100%">
       <stop stop-color="#31866a"/>
-      <stop offset="1" stop-color="#205540"/>
+      <stop offset="1" stop-color="#1a4036"/>
+    </linearGradient>
+    <!-- Ink colors and contours from the in-game Double German deck. -->
+    <linearGradient id="leaf-ink" gradientUnits="userSpaceOnUse" x1="0" x2="1" y1="0" y2="0">
+      <stop offset=".5" stop-color="#ebd429"/>
+      <stop offset=".5" stop-color="#337529"/>
+    </linearGradient>
+    <linearGradient id="heart-ink" gradientUnits="userSpaceOnUse" x1="0" x2="1" y1="0" y2="0">
+      <stop offset=".5" stop-color="#de1714"/>
+      <stop offset=".5" stop-color="#9e0a12"/>
     </linearGradient>
   </defs>
   <circle cx="64" cy="66" r="58" fill="#133c2e"/>
@@ -13,12 +22,25 @@
     <rect x="26" y="30" width="43" height="67" rx="7" fill="#172e22" opacity=".35"/>
     <rect x="24" y="27" width="43" height="65" rx="7" fill="#d8c9a9"/>
     <rect x="25" y="27" width="41" height="61" rx="6" fill="#f3e8cd"/>
-    <path d="M44 71c-1-5 1-10 5-14-9 3-14-2-13-9 1-7 8-12 16-15-1 7 6 10 4 17-1 5-6 8-10 9l1 11z" fill="#30664a"/>
+    <g transform="translate(27 43) scale(33)" stroke="#120f0d" stroke-width=".030" stroke-linejoin="round">
+      <path d="M.42 .78 .53 .96 .60 .93 .49 .75Z" fill="#8a5229"/>
+      <path d="M.50 .03 .64 .13 .66 .10 .78 .23 .76 .26 .84 .37 .81 .39
+               C.98 .64 .94 .86 .70 .83 C.61 .82 .55 .79 .50 .76
+               C.38 .82 .31 .86 .20 .84 C0 .80 .04 .64 .15 .43
+               L.12 .41 .24 .23 .23 .19 .36 .10 .39 .13Z" fill="url(#leaf-ink)"/>
+      <path d="M.50 .13V.76 M.31 .27 .50 .33 .69 .27
+               M.26 .43 .50 .49 .74 .43 M.19 .59 .50 .65 .81 .59" fill="none"/>
+    </g>
   </g>
   <g transform="rotate(13 79 67)">
     <rect x="56" y="34" width="50" height="72" rx="8" fill="#172e22" opacity=".44"/>
     <rect x="52" y="30" width="50" height="72" rx="8" fill="#c7b697"/>
     <rect x="52" y="30" width="50" height="68" rx="8" fill="#fff4dc"/>
-    <path d="M77 79 63 65c-10-10 3-21 14-12 11-9 24 2 14 12z" fill="#b03443"/>
+    <g transform="translate(57 44) scale(40)" stroke="#120f0d" stroke-width=".030" stroke-linejoin="round">
+      <path d="M.50 .95 C.33 .75 .06 .58 .05 .31
+               C.03 .06 .31 0 .50 .17 C.69 0 .97 .06 .95 .31
+               C.94 .58 .67 .75 .50 .95Z" fill="url(#heart-ink)"/>
+      <path d="M.50 .17V.95" fill="none"/>
+    </g>
   </g>
 </svg>

@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## Schnapsen 0.5.2 – Neues App-Symbol
+
+- Das runde grüne App-Symbol zeigt jetzt Laub und Herz aus dem doppeldeutschen Kartensatz.
+
 ## Schnapsen 0.5.1 – Flatpak-Integrationsupdate
 
 Dieses Update bereitet Schnapsen für die Integration in das Linux-DS-Flatpak-Repository vor.
