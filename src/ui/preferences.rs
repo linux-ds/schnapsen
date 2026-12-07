@@ -44,17 +44,27 @@ pub(super) fn present(
     });
     appearance.add(&front);
 
-    let backs = adw::ExpanderRow::builder()
+    page.add(&appearance);
+
+    let backs = adw::PreferencesGroup::builder()
         .title(tr!("Card backs"))
-        .expanded(true)
+        .description(design.back.label())
         .build();
-    let mut group = None;
+    let grid = gtk::FlowBox::builder()
+        .selection_mode(gtk::SelectionMode::Browse)
+        .activate_on_single_click(true)
+        .homogeneous(true)
+        .min_children_per_line(1)
+        .max_children_per_line(BACKS.len() as u32)
+        .column_spacing(6)
+        .row_spacing(6)
+        .build();
+    grid.update_property(&[gtk::accessible::Property::Label(&tr!("Card backs"))]);
     for back in BACKS {
         let label = back.label();
-        let row = adw::ActionRow::builder().title(label.as_str()).build();
         let preview = gtk::DrawingArea::builder()
-            .content_width(44)
-            .content_height(62)
+            .content_width(64)
+            .content_height(80)
             .can_target(false)
             .build();
         preview.set_draw_func(move |_, cairo, width, height| {
@@ -62,28 +72,30 @@ pub(super) fn present(
                 eprintln!("Could not draw a card back preview: {error}");
             }
         });
-        row.add_prefix(&preview);
-        let choice = gtk::CheckButton::new();
-        choice.set_valign(gtk::Align::Center);
-        choice.update_property(&[gtk::accessible::Property::Label(&label)]);
-        if let Some(first) = &group {
-            choice.set_group(Some(first));
-        } else {
-            group = Some(choice.clone());
+        let tile = gtk::FlowBoxChild::builder()
+            .child(&preview)
+            .focusable(true)
+            .tooltip_text(&label)
+            .build();
+        tile.update_property(&[gtk::accessible::Property::Label(&label)]);
+        grid.insert(&tile, -1);
+        if back.id == design.back.id {
+            grid.select_child(&tile);
         }
-        choice.set_active(back.id == design.back.id);
-        let preference = settings.clone();
-        choice.connect_toggled(move |button| {
-            if button.is_active() {
-                preference.set_back_id(back.id);
-            }
-        });
-        row.add_suffix(&choice);
-        row.set_activatable_widget(Some(&choice));
-        backs.add_row(&row);
     }
-    appearance.add(&backs);
-    page.add(&appearance);
+    let preference = settings.clone();
+    let group = backs.downgrade();
+    grid.connect_selected_children_changed(move |grid| {
+        if let Some(tile) = grid.selected_children().first() {
+            let back = &BACKS[tile.index() as usize];
+            if let Some(group) = group.upgrade() {
+                group.set_description(Some(&back.label()));
+            }
+            preference.set_back_id(back.id);
+        }
+    });
+    backs.add(&grid);
+    page.add(&backs);
 
     let aids = adw::PreferencesGroup::builder()
         .title(tr!("Playing aids"))

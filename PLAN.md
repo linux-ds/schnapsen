@@ -206,6 +206,11 @@ python3 flatpak-cargo-generator.py -o cargo-sources.json Cargo.lock
 
 ## Änderungsprotokoll
 
+### 2026-12-07 – 0.5.1-02 Kartenrückenauswahl
+
+- Die sieben Cairo-Vorschauen stehen in einem umbrechenden GTK-Raster mit nativer Einzelwahl, zugänglichen Namen und sichtbarem Namen des gewählten Designs. GSettings-IDs bleiben unverändert.
+- Formatprüfung und gezielter Cairo-Test für alle sieben Designs in drei Größen erfolgreich. Manuelle GTK-Sicht- und Eingabeprüfung offen. GNOME SDK 50 mit Rust-Erweiterung 25.08 bleibt der Linux-DS-Integrationsstandard aus Commit `d957ff3`.
+
 ### 2026-12-07 – 0.5.1-01 Partie neu starten
 
 - Das Partiemenü und der Ergebnisdialog bieten Neustart mit aktiver Konfiguration und eine neue Partie mit vorgemerkter Konfiguration an. Beim Verwerfen einer laufenden Partie ist eine Bestätigung erforderlich. Beide Wege teilen neu aus, behalten die Bummerl und aktualisieren den automatischen Spielstand.

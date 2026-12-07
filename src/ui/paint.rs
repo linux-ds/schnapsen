@@ -435,13 +435,13 @@ mod tests {
     }
 
     #[test]
-    fn all_card_backs_render_distinct_patterns_at_both_scales() {
+    fn all_card_backs_render_distinct_patterns_including_grid_previews() {
         use std::{
             collections::HashSet,
             hash::{DefaultHasher, Hash, Hasher},
         };
 
-        for (width, height) in [(32, 45), (220, 308)] {
+        for (width, height) in [(32, 45), (64, 80), (220, 308)] {
             let mut signatures = HashSet::new();
             for back in BACKS {
                 let mut surface = ImageSurface::create(Format::ARgb32, width, height).unwrap();
