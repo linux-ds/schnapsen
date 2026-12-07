@@ -10,7 +10,7 @@ pub(super) fn dialog(
     result: HandResult,
     session: &Match,
     theme: &'static FrontTheme,
-) -> (adw::Dialog, gtk::Button, gtk::Button, Option<gtk::Button>) {
+) -> (adw::Dialog, Option<gtk::Button>, gtk::Button) {
     let partie = session.result();
     let title = match (result.outcome.winner, partie.is_some()) {
         (Player::Local, false) => tr!("You won!"),
@@ -115,32 +115,23 @@ pub(super) fn dialog(
         .child(&body)
         .build();
     frame.append(&scroll);
-    let advance_label = if partie.is_some() {
-        tr!("New Match")
-    } else {
-        tr!("Next Hand")
-    };
-    let advance = gtk::Button::with_label(&advance_label);
-    advance.add_css_class("suggested-action");
-    advance.add_css_class("pill");
-    advance.set_halign(gtk::Align::Center);
-    advance.set_height_request(44);
-    frame.append(&advance);
-    let alternatives = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-    alternatives.set_halign(gtk::Align::Center);
-    let restart = gtk::Button::with_label(&tr!("Restart Match…"));
-    restart.set_height_request(44);
-    alternatives.append(&restart);
-    let new_match = partie.is_none().then(|| {
-        let button = gtk::Button::with_label(&tr!("New Match"));
+    let next_hand = partie.is_none().then(|| {
+        let button = gtk::Button::with_label(&tr!("Next Hand"));
+        button.set_halign(gtk::Align::Center);
         button.set_height_request(44);
-        alternatives.append(&button);
+        frame.append(&button);
         button
     });
-    frame.append(&alternatives);
+    let new_match = gtk::Button::with_label(&tr!("New Match"));
+    new_match.set_halign(gtk::Align::Center);
+    new_match.set_height_request(44);
+    frame.append(&new_match);
+    let primary = next_hand.as_ref().unwrap_or(&new_match);
+    primary.add_css_class("suggested-action");
+    primary.add_css_class("pill");
     dialog.set_child(Some(&frame));
-    dialog.set_focus(Some(&advance));
-    (dialog, advance, restart, new_match)
+    dialog.set_focus(Some(primary));
+    (dialog, next_hand, new_match)
 }
 
 fn label(text: &str, class: &str) -> gtk::Label {

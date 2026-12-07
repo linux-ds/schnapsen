@@ -206,6 +206,12 @@ python3 flatpak-cargo-generator.py -o cargo-sources.json Cargo.lock
 
 ## Änderungsprotokoll
 
+### 2026-12-07 – Partieaktionen vereinheitlicht
+
+- Partiemenü und Ergebnisdialog bieten „Neue Partie“ mit der gewählten Konfiguration an. Die Bestätigung bietet optional „Auch Bummerl zurücksetzen“. Der separate Bummerl-Reset bleibt im Partiemenü. Der neue Zustand wird automatisch gespeichert.
+- Die Partiewahl bleibt in einem einzelnen Popover mit gleichmäßig verteilten Auswahlreihen und Tooltips für die Aktionen.
+- Zwei gezielte Regressionstests im GNOME SDK 50 für Spielstand mit beiden Bummerl-Optionen und Handfortschritt bestanden. Formatierung und beide gettext-Kataloge geprüft. Manuelle GTK-Prüfung offen.
+
 ### 2026-12-07 – 0.5.1-03 Integrierte Spielhilfe
 
 - Das Hauptmenü öffnet eine scrollbare GTK/libadwaita-Hilfe auf Deutsch und Englisch mit Grundlagen, Wertung, aktivem Profil und Vergleich der sechs Profile anhand der Regelmatrix.

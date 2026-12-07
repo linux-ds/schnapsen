@@ -849,20 +849,8 @@ msgstr "Die Hand ist bereits beendet."
 #~ msgid "Tricks stay face down in Sharp Schnapsen."
 #~ msgstr "Bei scharfem Schnapsen bleiben die Stiche verdeckt."
 
-msgid "Restart Match…"
-msgstr "Partie neu starten…"
-
-msgid "Restart Match"
-msgstr "Partie neu starten"
-
-msgid "Restart the match?"
-msgstr "Partie neu starten?"
-
 msgid "Start a new match?"
 msgstr "Neue Partie beginnen?"
-
-msgid "The current match score and hands played will be discarded. Bummerl counters will be kept."
-msgstr "Der aktuelle Partiestand und die Anzahl gespielter Hände werden zurückgesetzt. Die Bummerl bleiben erhalten."
 
 msgid "Game Help"
 msgstr "Spielhilfe"
@@ -965,3 +953,13 @@ msgstr "Talonaktionen und Sticheinsicht wie bei Klassisch · Weich. Bei erfolgre
 
 msgid "Stock actions and trick review as in Classic · Sharp. Stock closing uses the opponent’s final score on success. Double Schneider is disabled."
 msgstr "Talonaktionen und Sticheinsicht wie bei Klassisch · Scharf. Bei erfolgreichem Zudrehen zählt der gegnerische Stand am Handende. Die doppelte Schneiderwertung ist gesperrt."
+
+
+msgid "Also reset Bummerl counters"
+msgstr "Auch Bummerl zurücksetzen"
+
+msgid "The match starts at 7:7 with freshly dealt cards and the selected rules and difficulty."
+msgstr "Die Partie beginnt bei 7:7 mit neu ausgeteilten Karten und den gewählten Regeln und der gewählten Schwierigkeit."
+
+msgid "Starts a new match with the settings selected here. You can also reset the Bummerl counters."
+msgstr "Beginnt eine neue Partie mit den hier gewählten Einstellungen. Auf Wunsch kannst du auch die Bummerl zurücksetzen."

@@ -69,7 +69,15 @@ impl Table {
         Ok(())
     }
 
-    pub fn replace_match(&mut self, config: MatchConfig, choose_index: impl FnMut(usize) -> usize) {
+    pub fn replace_match(
+        &mut self,
+        config: MatchConfig,
+        reset_bummerls: bool,
+        choose_index: impl FnMut(usize) -> usize,
+    ) {
+        if reset_bummerls {
+            self.session.reset_bummerls();
+        }
         self.session.replace_match(config, choose_index);
         self.reset_hand_ui();
     }
@@ -441,6 +449,43 @@ mod tests {
     }
 
     #[test]
+    fn new_match_save_uses_selected_config_and_resets_bummerls_only_on_request() {
+        use schnapsen::{core::rules::Difficulty, save::SaveStore};
+
+        let directory = std::env::temp_dir().join(adw::glib::uuid_string_random().as_str());
+        let path = directory.join("save.json");
+        let draft = MatchConfig {
+            profile: Variant::Sharp,
+            difficulty: Difficulty::Hard,
+            schneider: SchneiderRule::Single,
+            ..MatchConfig::default()
+        };
+        for (reset, bummerls) in [(false, [2, 3]), (true, [0, 0])] {
+            let ordered = |upper| upper - 1;
+            let mut table = Table::new(Match::with_initial_bummerls(
+                Player::Local,
+                MatchConfig::default(),
+                [2, 3],
+                ordered,
+            ));
+            table.toggle(table.view().hand[0]);
+            let mut store = SaveStore::new(path.clone());
+            store.load().unwrap();
+            store.save(table.session(), table.selection()).unwrap();
+
+            table.replace_match(draft, reset, |_| 0);
+            store.save(table.session(), table.selection()).unwrap();
+            let saved = SaveStore::new(path.clone()).load().unwrap().unwrap();
+            assert!(saved.selection.is_empty());
+            assert_eq!(
+                saved.session,
+                Match::with_initial_bummerls(Player::Opponent, draft, bummerls, |_| 0)
+            );
+        }
+        std::fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
     fn complete_match_advances_hands_and_the_computer_opens_its_deals() {
         let ordered = |upper| upper - 1;
         let mut table = Table::new(Match::new(
@@ -475,6 +520,7 @@ mod tests {
                         schneider: SchneiderRule::Single,
                         ..MatchConfig::default()
                     },
+                    false,
                     ordered,
                 );
                 assert_eq!(table.session.remaining(Player::Local), 7);

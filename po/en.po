@@ -844,20 +844,8 @@ msgstr "This card is no longer in your hand."
 msgid "The hand is already over."
 msgstr "The hand is already over."
 
-msgid "Restart Match…"
-msgstr "Restart Match…"
-
-msgid "Restart Match"
-msgstr "Restart Match"
-
-msgid "Restart the match?"
-msgstr "Restart the match?"
-
 msgid "Start a new match?"
 msgstr "Start a new match?"
-
-msgid "The current match score and hands played will be discarded. Bummerl counters will be kept."
-msgstr "The current match score and hands played will be discarded. Bummerl counters will be kept."
 
 msgid "Game Help"
 msgstr "Game Help"
@@ -960,3 +948,13 @@ msgstr "Stock actions and trick review as in Classic · Soft. Stock closing uses
 
 msgid "Stock actions and trick review as in Classic · Sharp. Stock closing uses the opponent’s final score on success. Double Schneider is disabled."
 msgstr "Stock actions and trick review as in Classic · Sharp. Stock closing uses the opponent’s final score on success. Double Schneider is disabled."
+
+
+msgid "Also reset Bummerl counters"
+msgstr "Also reset Bummerl counters"
+
+msgid "The match starts at 7:7 with freshly dealt cards and the selected rules and difficulty."
+msgstr "The match starts at 7:7 with freshly dealt cards and the selected rules and difficulty."
+
+msgid "Starts a new match with the settings selected here. You can also reset the Bummerl counters."
+msgstr "Starts a new match with the settings selected here. You can also reset the Bummerl counters."

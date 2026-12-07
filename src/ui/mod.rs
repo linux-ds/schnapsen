@@ -72,6 +72,38 @@ fn apply_preferences(table: &mut table::Table, preferences: &Preferences) {
     table.set_show_opponent_eyes(preferences.show_opponent_eyes());
 }
 
+fn match_choices(
+    options: &gtk::Box,
+    caption: &str,
+    labels: &[String],
+    selected: usize,
+) -> Vec<gtk::CheckButton> {
+    let label = gtk::Label::new(Some(caption));
+    label.set_xalign(0.0);
+    options.append(&label);
+
+    let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    row.set_homogeneous(true);
+    row.update_property(&[gtk::accessible::Property::Label(caption)]);
+    let mut choices = Vec::with_capacity(labels.len());
+    for (index, label) in labels.iter().enumerate() {
+        let choice = gtk::CheckButton::with_label(label);
+        choice.set_group(choices.first());
+        choice.set_active(index == selected);
+        row.append(&choice);
+        choices.push(choice);
+    }
+    options.append(&row);
+    choices
+}
+
+fn selected_choice(choices: &[gtk::CheckButton]) -> usize {
+    choices
+        .iter()
+        .position(gtk::CheckButton::is_active)
+        .expect("one match option is selected in each group")
+}
+
 pub fn build_window(app: &adw::Application, preferences: &Preferences) -> adw::ApplicationWindow {
     let mut store = save::for_app();
     let (snapshot, load_error) = match store.load() {
@@ -99,24 +131,49 @@ pub fn build_window(app: &adw::Application, preferences: &Preferences) -> adw::A
     options.set_margin_end(12);
     options.set_margin_top(12);
     options.set_margin_bottom(12);
+    let match_actions = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    match_actions.set_homogeneous(true);
+    let [new_match, reset_bummerls] = [
+        (
+            tr!("New Match"),
+            tr!("Starts a new match with the settings selected here. You can also reset the Bummerl counters."),
+        ),
+        (
+            tr!("Reset Bummerl…"),
+            tr!("Both Bummerl counters will be set to zero. The current match score stays the same."),
+        ),
+    ]
+    .map(|(caption, tooltip)| {
+        let label = gtk::Label::builder()
+            .label(&caption)
+            .justify(gtk::Justification::Center)
+            .wrap(true)
+            .max_width_chars(12)
+            .build();
+        let button = gtk::Button::builder()
+            .child(&label)
+            .height_request(52)
+            .tooltip_text(&tooltip)
+            .build();
+        button.update_property(&[gtk::accessible::Property::Label(&caption)]);
+        match_actions.append(&button);
+        button
+    });
+    options.append(&match_actions);
+    options.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
     options.append(&gtk::Label::new(Some(&tr!("For the next match"))));
     let game_variant = initial_config.variant;
     options.append(&gtk::Label::new(Some(&variant_label(game_variant))));
     let profiles = game_variant.profiles();
     let families = [tr!("House rules"), tr!("Classic"), tr!("Tournament rules")];
     let styles = [tr!("Soft"), tr!("Sharp")];
-    let family = gtk::DropDown::from_strings(&families.each_ref().map(String::as_str));
-    let style = gtk::DropDown::from_strings(&styles.each_ref().map(String::as_str));
     let initial = profiles
         .iter()
         .position(|&p| p == initial_config.profile)
         .unwrap();
-    family.set_selected((initial / 2) as u32);
-    style.set_selected((initial % 2) as u32);
-    family.update_property(&[gtk::accessible::Property::Label(&tr!("Rules profile"))]);
-    style.update_property(&[gtk::accessible::Property::Label(&tr!("Playing style"))]);
-    options.append(&family);
-    options.append(&style);
+    // Keep the menu in a single popover so GTK can dismiss it on outside clicks.
+    let family = match_choices(&options, &tr!("Rules profile"), &families, initial / 2);
+    let style = match_choices(&options, &tr!("Playing style"), &styles, initial % 2);
     let description = gtk::Label::new(None);
     description.set_wrap(true);
     description.set_max_width_chars(30);
@@ -134,11 +191,11 @@ pub fn build_window(app: &adw::Application, preferences: &Preferences) -> adw::A
     let update_family = {
         let description = description.downgrade();
         let schneider = schneider.downgrade();
-        move |family: &gtk::DropDown| {
+        move |index: usize| {
             if let (Some(description), Some(schneider)) =
                 (description.upgrade(), schneider.upgrade())
             {
-                let profile = profiles[family.selected() as usize * 2];
+                let profile = profiles[index * 2];
                 let text = if !profile.manual_claim() {
                     tr!("Automatic finish at 66. Playing aids available.")
                 } else if profile.allows_double_schneider() {
@@ -159,37 +216,33 @@ pub fn build_window(app: &adw::Application, preferences: &Preferences) -> adw::A
             }
         }
     };
-    update_family(&family);
-    family.connect_selected_notify(update_family);
+    update_family(initial / 2);
+    for (index, choice) in family.iter().enumerate() {
+        let update_family = update_family.clone();
+        choice.connect_toggled(move |choice| {
+            if choice.is_active() {
+                update_family(index);
+            }
+        });
+    }
     options.append(&schneider);
-    let difficulty_caption = tr!("Computer difficulty");
-    let difficulty_label_widget = gtk::Label::new(Some(&difficulty_caption));
-    difficulty_label_widget.set_xalign(0.0);
-    options.append(&difficulty_label_widget);
-    let difficulty_labels = Difficulty::ALL.map(difficulty_label);
-    let difficulty = gtk::DropDown::from_strings(&difficulty_labels.each_ref().map(String::as_str));
-    let draft_difficulty = preferences.next_difficulty();
-    difficulty.set_selected(
+    let difficulty = match_choices(
+        &options,
+        &tr!("Computer difficulty"),
+        &Difficulty::ALL.map(difficulty_label),
         Difficulty::ALL
             .iter()
-            .position(|&level| level == draft_difficulty)
-            .unwrap() as u32,
+            .position(|&level| level == preferences.next_difficulty())
+            .unwrap(),
     );
-    difficulty.update_property(&[gtk::accessible::Property::Label(&difficulty_caption)]);
-    let draft_preferences = preferences.clone();
-    difficulty.connect_selected_notify(move |dropdown| {
-        if let Some(&level) = Difficulty::ALL.get(dropdown.selected() as usize) {
-            draft_preferences.set_next_difficulty(level);
-        }
-    });
-    options.append(&difficulty);
-    options.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
-    let restart_match = gtk::Button::with_label(&tr!("Restart Match…"));
-    let new_match = gtk::Button::with_label(&tr!("New Match"));
-    options.append(&restart_match);
-    options.append(&new_match);
-    let reset_bummerls = gtk::Button::with_label(&tr!("Reset Bummerl…"));
-    options.append(&reset_bummerls);
+    for (&level, choice) in Difficulty::ALL.iter().zip(&difficulty) {
+        let preferences = preferences.clone();
+        choice.connect_toggled(move |choice| {
+            if choice.is_active() {
+                preferences.set_next_difficulty(level);
+            }
+        });
+    }
     let popover = gtk::Popover::new();
     popover.set_child(Some(&options));
     let match_menu = gtk::MenuButton::builder()
@@ -308,16 +361,14 @@ pub fn build_window(app: &adw::Application, preferences: &Preferences) -> adw::A
         }
         play_timers.refresh();
     });
-    for (button, restart) in [(&restart_match, true), (&new_match, false)] {
-        let turns = timers.clone();
-        let popover = popover.downgrade();
-        button.connect_clicked(move |_| {
-            if let Some(popover) = popover.upgrade() {
-                popover.popdown();
-            }
-            turns.request_match(restart, None);
-        });
-    }
+    let new_match_timers = timers.clone();
+    let new_match_popover = popover.downgrade();
+    new_match.connect_clicked(move |_| {
+        if let Some(popover) = new_match_popover.upgrade() {
+            popover.popdown();
+        }
+        new_match_timers.request_new_match(None);
+    });
     let reset_timers = timers.clone();
     let reset_popover = popover.downgrade();
     reset_bummerls.connect_clicked(move |_| {
@@ -338,13 +389,11 @@ pub fn build_window(app: &adw::Application, preferences: &Preferences) -> adw::A
     });
     let touch = touch.downgrade();
     timers.set_advance(move |model, action| {
-        if action == turn::MatchAction::Restart {
-            model.replace_match(model.session().config(), choose_index);
-        } else if action == turn::MatchAction::New {
-            let profile = profiles[family.selected() as usize * 2 + style.selected() as usize];
+        if let turn::MatchAction::New { reset_bummerls } = action {
+            let profile = profiles[selected_choice(&family) * 2 + selected_choice(&style)];
             let config = MatchConfig {
                 variant: game_variant,
-                difficulty: Difficulty::ALL[difficulty.selected() as usize],
+                difficulty: Difficulty::ALL[selected_choice(&difficulty)],
                 profile,
                 schneider: if profile.allows_double_schneider() && schneider.is_active() {
                     SchneiderRule::Double
@@ -352,7 +401,7 @@ pub fn build_window(app: &adw::Application, preferences: &Preferences) -> adw::A
                     SchneiderRule::Single
                 },
             };
-            model.replace_match(config, choose_index);
+            model.replace_match(config, reset_bummerls, choose_index);
         } else {
             model.next_hand(choose_index)?;
         }
