@@ -83,6 +83,10 @@ pub(super) fn talon_at(placements: &[Placement], x: f64, y: f64) -> Option<f64> 
         .map(|entry| entry.rect.height())
 }
 
+pub(super) fn exchange_target_at(placements: &[Placement], x: f64, y: f64) -> bool {
+    placement_at(placements, x, y).is_some_and(|entry| entry.open_trump || entry.talon_stack)
+}
+
 pub(super) fn trick_at(placements: &[Placement], x: f64, y: f64) -> Option<(Player, f64)> {
     let entry = placement_at(placements, x, y)?;
     Some((entry.trick_owner?, entry.rect.height()))
@@ -311,7 +315,7 @@ pub(super) fn arrange(table: &Table, width: f64, height: f64) -> Vec<Placement> 
     }
     let stock = geometry.talon_stock(height);
     for rect in stack_positions(stock, view.hidden_talon_count) {
-        add(Face::Back, rect, false, !view.talon_closed, None);
+        add(Face::Back, rect, false, true, None);
     }
     for (&(_, card), rect) in view.played.iter().zip(row_positions(
         center,
@@ -344,7 +348,7 @@ pub(super) fn arrange(table: &Table, width: f64, height: f64) -> Vec<Placement> 
             ),
             in_hand: false,
             open_trump: false,
-            talon_stack: false,
+            talon_stack: true,
             trick_owner: None,
             sideways: true,
             selected: false,
@@ -399,9 +403,11 @@ mod tests {
         table.close_talon().unwrap();
         let placements = arrange(&table, MIN_WIDTH.into(), MIN_HEIGHT.into());
         assert_eq!(placements.len(), 20);
-        assert!(placements
-            .iter()
-            .all(|card| !card.open_trump && !card.talon_stack));
+        assert!(placements.iter().all(|card| !card.open_trump));
+        assert_eq!(
+            placements.iter().filter(|card| card.talon_stack).count(),
+            table.view().hidden_talon_count + 1
+        );
         let covers: Vec<_> = placements.iter().filter(|card| card.sideways).collect();
         assert_eq!(covers.len(), 1);
         let cover = covers[0];

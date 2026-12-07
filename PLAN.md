@@ -206,6 +206,11 @@ python3 flatpak-cargo-generator.py -o cargo-sources.json Cargo.lock
 
 ## Änderungsprotokoll
 
+### 2026-12-07 – Trumpftausch per Ziehen
+
+- Maus und Touch behandeln das Ablegen des Trumpf-Unters auf dem Talon oder dem sichtbaren Trumpf zuerst als Tauschversuch. Die sichtbaren Kartenpositionen bestimmen das Ziel. Der bestehende Regelpfad entscheidet, auch beim zugedrehten Talon. Abgewiesene Versuche spielen keine Karte aus.
+- Formatprüfung und sieben gezielte Eingabe-, Layout- und Tauschtests im GNOME SDK 50 bestanden. Manuelle GTK-Prüfung mit Maus und Touch offen.
+
 ### 2026-12-07 – 0.5.1-05 Karten per Maus ziehen
 
 - Linker Maus-Drag bewegt nur die gegriffene Handkarte. Für das Ausspielen gilt wie bei Touch ein überwiegend aufwärts gerichteter Weg von mindestens 32 % der Kartenhöhe. Kurze und ungültige Versuche lassen die Kartenposition und Auswahl bestehen. Modale Dialoge verwerfen laufende Drags.

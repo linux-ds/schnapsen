@@ -139,7 +139,11 @@ impl Table {
     }
 
     pub fn exchange_selected(&mut self) {
-        let result = if self.selected_card() == Some(self.session.hand().trump_under()) {
+        self.exchange_card(self.selected_card());
+    }
+
+    pub fn exchange_card(&mut self, card: Option<Card>) {
+        let result = if card == Some(self.session.hand().trump_under()) {
             self.session.exchange_trump(Player::Local)
         } else {
             Err(ExchangeError::MissingTrumpUnder)

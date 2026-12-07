@@ -20,6 +20,7 @@ enum Target {
 pub(super) struct MouseDrag {
     card: Card,
     height: f64,
+    origin: (f64, f64),
     offset: Option<(f64, f64)>,
 }
 
@@ -34,12 +35,6 @@ impl MouseDrag {
 
     pub fn preview(self) -> Option<(Card, f64, f64)> {
         self.offset.map(|(dx, dy)| (self.card, dx, dy))
-    }
-
-    fn release(self, table: &mut Table, dx: f64, dy: f64) {
-        if is_upward_swipe(dx, dy, self.height) {
-            table.swipe(self.card);
-        }
     }
 }
 
@@ -173,7 +168,8 @@ pub(super) fn attach(
         pending.set(
             gesture
                 .widget()
-                .and_then(|widget| target_at(&widget, &model.borrow(), x, y)),
+                .and_then(|widget| target_at(&widget, &model.borrow(), x, y))
+                .map(|(target, height)| (target, height, x, y)),
         );
     });
     let pending = start.clone();
@@ -181,7 +177,7 @@ pub(super) fn attach(
     let model = state.clone();
     let turns = timers.clone();
     touch.connect_drag_end(move |gesture, dx, dy| {
-        let Some((target, height)) = start.take() else {
+        let Some((target, height, x, y)) = start.take() else {
             return;
         };
         if turns.input_blocked() {
@@ -200,8 +196,11 @@ pub(super) fn attach(
             let mut table = model.borrow_mut();
             match target {
                 Target::Hand(card) if is_tap(dx, dy, height) => table.toggle(card),
-                Target::Hand(card) if is_upward_swipe(dx, dy, height) => {
-                    table.swipe(card);
+                Target::Hand(card) => {
+                    let on_stock = exchange_target_at(&widget, &table, x + dx, y + dy);
+                    if !release_hand(&mut table, card, dx, dy, height, on_stock) {
+                        return;
+                    }
                 }
                 Target::OpenTrump if is_tap(dx, dy, height) => table.exchange_selected(),
                 Target::Talon if is_tap(dx, dy, height) => {
@@ -251,6 +250,7 @@ fn attach_mouse_drag(area: &gtk::DrawingArea, state: &Rc<RefCell<Table>>, timers
             table.mouse_drag = Some(MouseDrag {
                 card,
                 height,
+                origin: (x, y),
                 offset: None,
             });
         }
@@ -303,14 +303,17 @@ fn attach_mouse_drag(area: &gtk::DrawingArea, state: &Rc<RefCell<Table>>, timers
         {
             return;
         }
+        let Some(widget) = gesture.widget() else {
+            return;
+        };
         {
             let mut table = model.borrow_mut();
             table.cancel_mouse_click();
-            pending.release(&mut table, dx, dy);
+            let (x, y) = pending.origin;
+            let on_stock = exchange_target_at(&widget, &table, x + dx, y + dy);
+            release_hand(&mut table, pending.card, dx, dy, pending.height, on_stock);
         }
-        if let Some(widget) = gesture.widget() {
-            widget.grab_focus();
-        }
+        widget.grab_focus();
         turns.refresh();
     });
     area.add_controller(drag);
@@ -323,11 +326,39 @@ fn target_at(widget: &gtk::Widget, state: &Table, x: f64, y: f64) -> Option<(Tar
         .or_else(|| {
             layout::open_trump_at(&placements, x, y).map(|height| (Target::OpenTrump, height))
         })
-        .or_else(|| layout::talon_at(&placements, x, y).map(|height| (Target::Talon, height)))
+        .or_else(|| {
+            if state.session().hand().talon_closure().is_some() {
+                return None;
+            }
+            layout::talon_at(&placements, x, y).map(|height| (Target::Talon, height))
+        })
         .or_else(|| {
             layout::trick_at(&placements, x, y)
                 .map(|(owner, height)| (Target::Tricks(owner), height))
         })
+}
+
+fn exchange_target_at(widget: &gtk::Widget, table: &Table, x: f64, y: f64) -> bool {
+    let placements = layout::arrange(table, widget.width().into(), widget.height().into());
+    layout::exchange_target_at(&placements, x, y)
+}
+
+fn release_hand(
+    table: &mut Table,
+    card: Card,
+    dx: f64,
+    dy: f64,
+    height: f64,
+    on_stock: bool,
+) -> bool {
+    if on_stock && card == table.session().hand().trump_under() {
+        table.exchange_card(Some(card));
+    } else if is_upward_swipe(dx, dy, height) {
+        table.swipe(card);
+    } else {
+        return false;
+    }
+    true
 }
 
 fn is_tap(dx: f64, dy: f64, height: f64) -> bool {
@@ -369,6 +400,7 @@ mod tests {
             let mut drag = MouseDrag {
                 card,
                 height: rect.height(),
+                origin: (rect.x, rect.y),
                 offset: None,
             };
             assert!(!drag.update(0.0, -0.07 * rect.height()));
@@ -396,30 +428,128 @@ mod tests {
         let mut table = local_table();
         let card = table.view().hand[0];
         let other = table.view().hand[1];
-        let drag = MouseDrag {
-            card,
-            height: 100.0,
-            offset: Some((0.0, -40.0)),
-        };
         let original = table.session().clone();
 
-        drag.release(&mut table, 0.0, -31.0);
+        release_hand(&mut table, card, 0.0, -31.0, 100.0, false);
         assert!(table.selection().is_empty());
         assert_eq!(table.session(), &original);
 
         table.toggle(card);
         table.toggle(other);
-        drag.release(&mut table, 0.0, -32.0);
+        release_hand(&mut table, card, 0.0, -32.0, 100.0, false);
         assert_eq!(table.selection(), [card, other]);
         assert_eq!(table.session(), &original);
 
         table.toggle(other);
-        drag.release(&mut table, 0.0, -32.0);
+        release_hand(&mut table, card, 0.0, -32.0, 100.0, false);
         let played = table.session().clone();
         assert_eq!(table.view().played, [(Player::Local, card)]);
         assert!(!table.view().hand.contains(&card));
-        drag.release(&mut table, 0.0, -40.0);
+        release_hand(&mut table, card, 0.0, -40.0, 100.0, false);
         assert_eq!(table.session(), &played);
+    }
+
+    fn exchange_deal() -> schnapsen::core::match_play::Match {
+        use schnapsen::core::{game::Variant, match_play::Match, rules::SchneiderRule};
+
+        Match::new(
+            Player::Local,
+            Variant::Soft,
+            SchneiderRule::Double,
+            |upper| {
+                if upper == 10 {
+                    7
+                } else {
+                    upper - 1
+                }
+            },
+        )
+    }
+
+    fn complete_opening_trick(session: &mut schnapsen::core::match_play::Match) {
+        for player in [Player::Local, Player::Opponent] {
+            let card = session.hand().legal_cards(player)[0];
+            session.play_card(player, card).unwrap();
+        }
+        assert_eq!(session.resolve_trick(), Ok(Player::Local));
+    }
+
+    #[test]
+    fn dropping_the_trump_under_on_either_stock_target_exchanges_it() {
+        for (width, height) in [(560.0, 400.0), (3840.0, 2160.0)] {
+            for open_trump in [false, true] {
+                let mut session = exchange_deal();
+                complete_opening_trick(&mut session);
+                let under = session.hand().trump_under();
+                let mut table = Table::new(session);
+                let trump = table.view().open_trump.unwrap();
+                let placements = layout::arrange(&table, width, height);
+                let rect = placements
+                    .iter()
+                    .rev()
+                    .find(|entry| {
+                        if open_trump {
+                            entry.open_trump
+                        } else {
+                            entry.talon_stack
+                        }
+                    })
+                    .unwrap()
+                    .rect;
+                let x = rect.x + rect.width * 0.2;
+                let y = rect.y + rect.height() * 0.5;
+                let on_stock = layout::exchange_target_at(&placements, x, y);
+                assert!(on_stock);
+                release_hand(&mut table, under, -100.0, -20.0, rect.height(), on_stock);
+                assert_eq!(table.view().open_trump, Some(under));
+                assert!(table.view().hand.contains(&trump));
+                assert!(table.view().played.is_empty());
+            }
+        }
+    }
+
+    #[test]
+    fn rejected_stock_drop_never_falls_back_to_playing_the_trump_under() {
+        use schnapsen::core::game::ExchangeError;
+
+        for closed in [false, true] {
+            let mut session = exchange_deal();
+            if closed {
+                complete_opening_trick(&mut session);
+                session.close_talon(Player::Local).unwrap();
+            }
+            let under = session.hand().trump_under();
+            assert!(session.hand().legal_cards(Player::Local).contains(&under));
+            let original = session.clone();
+            let mut table = Table::new(session);
+            let placements = layout::arrange(&table, 680.0, 560.0);
+            let target = placements
+                .iter()
+                .rev()
+                .find(|entry| entry.talon_stack)
+                .unwrap();
+            let width = if target.sideways {
+                target.rect.height()
+            } else {
+                target.rect.width
+            };
+            let on_stock = layout::exchange_target_at(
+                &placements,
+                target.rect.x + width / 2.0,
+                target.rect.y + target.rect.width / 2.0,
+            );
+            assert!(on_stock);
+            release_hand(&mut table, under, 0.0, -50.0, 100.0, on_stock);
+            assert_eq!(table.session(), &original);
+            assert_eq!(
+                table.take_exchange_error(),
+                Some(if closed {
+                    ExchangeError::TalonNotOpen
+                } else {
+                    ExchangeError::FirstTrickNotCompleted
+                })
+            );
+        }
     }
 
     #[test]
