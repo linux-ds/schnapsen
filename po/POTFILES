@@ -5,6 +5,7 @@ src/ui/design/backs.rs
 src/ui/design/fronts.rs
 src/ui/design/fronts/schnapsen.rs
 src/ui/design/mod.rs
+src/ui/help.rs
 src/ui/mod.rs
 src/ui/paint.rs
 src/ui/preferences.rs

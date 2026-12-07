@@ -863,3 +863,105 @@ msgstr "Neue Partie beginnen?"
 
 msgid "The current match score and hands played will be discarded. Bummerl counters will be kept."
 msgstr "Der aktuelle Partiestand und die Anzahl gespielter Hände werden zurückgesetzt. Die Bummerl bleiben erhalten."
+
+msgid "Game Help"
+msgstr "Spielhilfe"
+
+msgid "Active rules profile"
+msgstr "Aktives Regelprofil"
+
+msgid "Compare rules profiles"
+msgstr "Regelprofile vergleichen"
+
+msgid "Stock limits include the face-up trump card. After a Classic or Tournament hand, both trick piles are available for review."
+msgstr "Bei den Talongrenzen zählt der offene Trumpf mit. Nach einer Hand bei Klassisch oder Turnier darfst du beide Stichstapel ansehen."
+
+msgid "Getting started"
+msgstr "Erste Schritte"
+
+msgid "Goal and play"
+msgstr "Ziel und Spielablauf"
+
+msgid "You and the computer each get five cards. Win tricks and use declarations to reach 66 card points. Each trick starts with one player leading a card and the other answering. The winner leads the next trick."
+msgstr "Du und der Computer erhalten je fünf Karten. Sammle mit Stichen und Ansagen 66 Augen. Wer am Ausspiel ist, legt eine Karte vor, die andere Seite antwortet. Wer den Stich gewinnt, spielt als Nächstes aus."
+
+msgid "Rank and card points"
+msgstr "Rang und Augen"
+
+msgid "From strongest to weakest: Ace (11), Ten (10), King (4), Ober or Queen (3), Unter or Jack (2)."
+msgstr "Von der höchsten zur niedrigsten Karte: Ass (11), Zehn (10), König (4), Ober oder Dame (3), Unter oder Bube (2)."
+
+msgid "Trump and the stock"
+msgstr "Trumpf und Talon"
+
+msgid "The face-up card under the stock sets the trump suit. Trump beats other suits; otherwise the highest card of the suit led wins. While the stock is open, you may answer with any card. The winner draws first, the loser second. The face-up trump is drawn last."
+msgstr "Die offene Karte unter dem Talon bestimmt die Trumpffarbe. Trumpf schlägt andere Farben, sonst gewinnt die höchste Karte der ausgespielten Farbe. Bei offenem Talon darfst du beliebig antworten. Der Stichgewinner zieht zuerst, der Verlierer danach. Der offene Trumpf wird zuletzt gezogen."
+
+msgid "When the stock is empty or closed"
+msgstr "Bei leerem oder zugedrehtem Talon"
+
+msgid "No more cards are drawn. When answering, win with a higher card of the suit led if possible. Otherwise follow suit, play trump if you cannot follow suit, or discard any card if you have neither."
+msgstr "Es wird nicht mehr nachgezogen. Beim Antworten musst du mit einer höheren Karte derselben Farbe stechen, wenn möglich. Sonst bedienst du die Farbe. Fehlt sie, musst du trumpfen. Fehlen beide Farben, darfst du beliebig abwerfen."
+
+msgid "Special actions"
+msgstr "Besondere Spielaktionen"
+
+msgid "Declare 20 or 40"
+msgstr "20 oder 40 ansagen"
+
+msgid "On lead, select a King and Ober (Queen) of the same suit and declare the pair. It is worth 40 in trump or 20 otherwise. In Soft, either card may be led, and the points count once you have won a trick. In Sharp, you must already have won a trick and must lead the King."
+msgstr "Wähle am Ausspiel König und Ober (Dame) derselben Farbe und sage das Paar an. In Trumpf zählt es 40, sonst 20. Bei Weich darfst du eine der beiden Karten ausspielen. Die Augen zählen ab deinem ersten Stich. Bei Scharf brauchst du bereits einen eigenen Stich und musst den König ausspielen."
+
+msgid "Exchange trump or close the stock"
+msgstr "Trumpf tauschen oder Talon zudrehen"
+
+msgid "Both actions require an open stock and the lead before you play a card. Select the trump Unter (Jack), then tap the face-up trump or press T to exchange them. Tap the face-down pile or press Z to close the stock. If you close it, you must reach 66 under the active rules. See the profile comparison for timing and minimum stock sizes."
+msgstr "Beide Aktionen brauchen einen offenen Talon und das Ausspielrecht vor der ersten Karte des Stichs. Wähle den Trumpf-Unter (Buben), dann tippe auf den offenen Trumpf oder drücke T, um zu tauschen. Tippe auf den verdeckten Stapel oder drücke Z zum Zudrehen. Wer zudreht, muss nach dem aktiven Profil 66 Augen erreichen. Zeitpunkt und Mindestgröße stehen im Profilvergleich."
+
+msgid "House rules end the hand automatically at 66. In Classic and Tournament, claim after winning a trick before drawing, or after your own declaration before the reply. Continue waives that chance. A false claim costs 3 game points if the opponent has no trick, otherwise 2. A closed stock can raise the penalty to 3."
+msgstr "Bei Hausregeln endet die Hand automatisch bei 66. Bei Klassisch und Turnier meldest du nach einem gewonnenen Stich vor dem Nachziehen oder nach deiner Ansage vor der gegnerischen Antwort aus. Mit „Weiter“ verzichtest du darauf. Bei falscher Ausmeldung erhält der Gegner ohne eigenen Stich 3 Spielpunkte, sonst 2. Bei zugedrehtem Talon kann die Strafe auf 3 steigen."
+
+msgid "Scoring"
+msgstr "Wertung"
+
+msgid "Game points"
+msgstr "Spielpunkte"
+
+msgid "A win at 66 is worth 1 game point if the opponent has at least 33 card points, 2 if they are below 33 with a trick, or 3 if they have no trick. Without a finish at 66, the last trick wins 1 game point if nobody closed the stock."
+msgstr "Ein Sieg bei 66 zählt 1 Spielpunkt, wenn der Gegner mindestens 33 Augen hat, 2 bei weniger als 33 mit einem eigenen Stich oder 3 ohne eigenen Stich. Endet die Hand ohne Sieg bei 66 und wurde der Talon nicht zugedreht, bringt der letzte Stich 1 Spielpunkt."
+
+msgid "Scoring a closed stock"
+msgstr "Wertung nach dem Zudrehen"
+
+msgid "If the closer wins at 66, use the opponent’s score at closing in House rules and Classic, or at the end of the hand in Tournament. If the hand ends without the closer winning at 66, the opponent gets 3 if they had no trick at closing, otherwise 2."
+msgstr "Gewinnt der Zudreher bei 66, zählt bei Hausregeln und Klassisch der gegnerische Stand beim Zudrehen, bei Turnier der Stand am Handende. Endet die Hand ohne gültigen Sieg des Zudrehers bei 66, erhält der Gegner 3 Spielpunkte, wenn er beim Zudrehen stichlos war, sonst 2."
+
+msgid "Bummerl and Schneider"
+msgstr "Bummerl und Schneider"
+
+msgid "Both players start at 7. Subtract each hand’s game points from the winner’s score. The first to reach 0 wins the match, and the loser gets one Bummerl. With double Schneider enabled, a loss at 7 earns the loser two Bummerls. Tournament always counts one."
+msgstr "Beide starten bei 7. Die Spielpunkte einer Hand werden beim Gewinner abgezogen. Wer zuerst bei 0 ist, gewinnt die Partie. Der Verlierer bekommt ein Bummerl. Ist die doppelte Schneiderwertung aktiv, bekommt der Verlierer bei einem Reststand von 7 zwei Bummerl. Bei Turnier zählt stets ein Bummerl."
+
+msgid "Card point totals and legal cards"
+msgstr "Augenanzeige und zulässige Karten"
+
+msgid "House rules show your card points. You can also show the opponent’s points and highlight playable cards in Preferences. Classic and Tournament disable these aids. See the profile comparison for trick review."
+msgstr "Bei Hausregeln siehst du deine Augen. In den Einstellungen kannst du auch gegnerische Augen anzeigen und zulässige Karten hervorheben. Bei Klassisch und Turnier sind diese Hilfen gesperrt. Die Sticheinsicht steht im Profilvergleich."
+
+msgid "Exchange and close after the first completed trick with at least four stock cards. Your tricks and the opponent’s first trick are available for review. That first trick stays face up."
+msgstr "Tauschen und zudrehen ab dem ersten abgeschlossenen Stich mit mindestens vier Talonkarten. Du darfst deine Stiche und den ersten gegnerischen Stich ansehen. Dieser bleibt offen liegen."
+
+msgid "Same stock actions as House rules · Soft. Trick review is unavailable."
+msgstr "Talonaktionen wie bei Hausregeln · Weich. Die Sticheinsicht ist gesperrt."
+
+msgid "Exchange from the start with at least two stock cards; close from the start with at least four. Review your own tricks during the hand."
+msgstr "Tauschen ab Spielbeginn mit mindestens zwei Talonkarten, zudrehen ab Spielbeginn mit mindestens vier. Während der Hand darfst du deine eigenen Stiche ansehen."
+
+msgid "Exchange after the first completed trick with at least four stock cards; close from the start with at least four. No trick review during the hand."
+msgstr "Tauschen ab dem ersten abgeschlossenen Stich mit mindestens vier Talonkarten, zudrehen ab Spielbeginn mit mindestens vier. Während der Hand ist die Sticheinsicht gesperrt."
+
+msgid "Stock actions and trick review as in Classic · Soft. Stock closing uses the opponent’s final score on success. Double Schneider is disabled."
+msgstr "Talonaktionen und Sticheinsicht wie bei Klassisch · Weich. Bei erfolgreichem Zudrehen zählt der gegnerische Stand am Handende. Die doppelte Schneiderwertung ist gesperrt."
+
+msgid "Stock actions and trick review as in Classic · Sharp. Stock closing uses the opponent’s final score on success. Double Schneider is disabled."
+msgstr "Talonaktionen und Sticheinsicht wie bei Klassisch · Scharf. Bei erfolgreichem Zudrehen zählt der gegnerische Stand am Handende. Die doppelte Schneiderwertung ist gesperrt."

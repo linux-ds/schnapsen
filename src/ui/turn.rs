@@ -463,6 +463,13 @@ impl TurnTimers {
         self.modal_open.get()
     }
 
+    pub fn request_help(self: &Rc<Self>) {
+        if !self.input_blocked() {
+            let profile = self.state.borrow().session().config().profile;
+            self.present_modal(&super::help::dialog(profile));
+        }
+    }
+
     pub fn request_review(self: &Rc<Self>, owner: Player) {
         if self.input_blocked() {
             return;

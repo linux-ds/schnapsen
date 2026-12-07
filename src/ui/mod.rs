@@ -15,6 +15,7 @@ use crate::app::{
 };
 
 mod design;
+mod help;
 mod input;
 mod layout;
 mod paint;
@@ -198,6 +199,7 @@ pub fn build_window(app: &adw::Application, preferences: &Preferences) -> adw::A
     header.pack_start(&match_menu);
     let app_menu = gio::Menu::new();
     app_menu.append(Some(&tr!("Preferences")), Some("win.preferences"));
+    app_menu.append(Some(&tr!("Game Help")), Some("win.help"));
     app_menu.append(Some(&tr!("About Schnapsen")), Some("win.about"));
     app_menu.append(Some(&tr!("Quit")), Some("win.quit"));
     app.set_accels_for_action("win.quit", &["<Primary>q"]);
@@ -411,6 +413,10 @@ pub fn build_window(app: &adw::Application, preferences: &Preferences) -> adw::A
         }
     });
     window.add_action(&preferences_action);
+
+    let help_action = gio::SimpleAction::new("help", None);
+    help_action.connect_activate(move |_, _| timers.request_help());
+    window.add_action(&help_action);
 
     let about_action = gio::SimpleAction::new("about", None);
     let parent = window.downgrade();

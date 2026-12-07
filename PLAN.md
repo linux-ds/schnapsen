@@ -206,6 +206,11 @@ python3 flatpak-cargo-generator.py -o cargo-sources.json Cargo.lock
 
 ## Änderungsprotokoll
 
+### 2026-12-07 – 0.5.1-03 Integrierte Spielhilfe
+
+- Das Hauptmenü öffnet eine scrollbare GTK/libadwaita-Hilfe auf Deutsch und Englisch mit Grundlagen, Wertung, aktivem Profil und Vergleich der sechs Profile anhand der Regelmatrix.
+- Formatprüfung, gezielte Profil- und Locale-Tests im GNOME SDK 50, Katalogabdeckung und `msgfmt --check` erfolgreich. Manuelle GTK-Sichtprüfung offen.
+
 ### 2026-12-07 – 0.5.1-02 Kartenrückenauswahl
 
 - Die sieben Cairo-Vorschauen stehen in einem umbrechenden GTK-Raster mit nativer Einzelwahl, zugänglichen Namen und sichtbarem Namen des gewählten Designs. GSettings-IDs bleiben unverändert.

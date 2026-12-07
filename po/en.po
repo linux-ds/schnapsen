@@ -858,3 +858,105 @@ msgstr "Start a new match?"
 
 msgid "The current match score and hands played will be discarded. Bummerl counters will be kept."
 msgstr "The current match score and hands played will be discarded. Bummerl counters will be kept."
+
+msgid "Game Help"
+msgstr "Game Help"
+
+msgid "Active rules profile"
+msgstr "Active rules profile"
+
+msgid "Compare rules profiles"
+msgstr "Compare rules profiles"
+
+msgid "Stock limits include the face-up trump card. After a Classic or Tournament hand, both trick piles are available for review."
+msgstr "Stock limits include the face-up trump card. After a Classic or Tournament hand, both trick piles are available for review."
+
+msgid "Getting started"
+msgstr "Getting started"
+
+msgid "Goal and play"
+msgstr "Goal and play"
+
+msgid "You and the computer each get five cards. Win tricks and use declarations to reach 66 card points. Each trick starts with one player leading a card and the other answering. The winner leads the next trick."
+msgstr "You and the computer each get five cards. Win tricks and use declarations to reach 66 card points. Each trick starts with one player leading a card and the other answering. The winner leads the next trick."
+
+msgid "Rank and card points"
+msgstr "Rank and card points"
+
+msgid "From strongest to weakest: Ace (11), Ten (10), King (4), Ober or Queen (3), Unter or Jack (2)."
+msgstr "From strongest to weakest: Ace (11), Ten (10), King (4), Ober or Queen (3), Unter or Jack (2)."
+
+msgid "Trump and the stock"
+msgstr "Trump and the stock"
+
+msgid "The face-up card under the stock sets the trump suit. Trump beats other suits; otherwise the highest card of the suit led wins. While the stock is open, you may answer with any card. The winner draws first, the loser second. The face-up trump is drawn last."
+msgstr "The face-up card under the stock sets the trump suit. Trump beats other suits; otherwise the highest card of the suit led wins. While the stock is open, you may answer with any card. The winner draws first, the loser second. The face-up trump is drawn last."
+
+msgid "When the stock is empty or closed"
+msgstr "When the stock is empty or closed"
+
+msgid "No more cards are drawn. When answering, win with a higher card of the suit led if possible. Otherwise follow suit, play trump if you cannot follow suit, or discard any card if you have neither."
+msgstr "No more cards are drawn. When answering, win with a higher card of the suit led if possible. Otherwise follow suit, play trump if you cannot follow suit, or discard any card if you have neither."
+
+msgid "Special actions"
+msgstr "Special actions"
+
+msgid "Declare 20 or 40"
+msgstr "Declare 20 or 40"
+
+msgid "On lead, select a King and Ober (Queen) of the same suit and declare the pair. It is worth 40 in trump or 20 otherwise. In Soft, either card may be led, and the points count once you have won a trick. In Sharp, you must already have won a trick and must lead the King."
+msgstr "On lead, select a King and Ober (Queen) of the same suit and declare the pair. It is worth 40 in trump or 20 otherwise. In Soft, either card may be led, and the points count once you have won a trick. In Sharp, you must already have won a trick and must lead the King."
+
+msgid "Exchange trump or close the stock"
+msgstr "Exchange trump or close the stock"
+
+msgid "Both actions require an open stock and the lead before you play a card. Select the trump Unter (Jack), then tap the face-up trump or press T to exchange them. Tap the face-down pile or press Z to close the stock. If you close it, you must reach 66 under the active rules. See the profile comparison for timing and minimum stock sizes."
+msgstr "Both actions require an open stock and the lead before you play a card. Select the trump Unter (Jack), then tap the face-up trump or press T to exchange them. Tap the face-down pile or press Z to close the stock. If you close it, you must reach 66 under the active rules. See the profile comparison for timing and minimum stock sizes."
+
+msgid "House rules end the hand automatically at 66. In Classic and Tournament, claim after winning a trick before drawing, or after your own declaration before the reply. Continue waives that chance. A false claim costs 3 game points if the opponent has no trick, otherwise 2. A closed stock can raise the penalty to 3."
+msgstr "House rules end the hand automatically at 66. In Classic and Tournament, claim after winning a trick before drawing, or after your own declaration before the reply. Continue waives that chance. A false claim costs 3 game points if the opponent has no trick, otherwise 2. A closed stock can raise the penalty to 3."
+
+msgid "Scoring"
+msgstr "Scoring"
+
+msgid "Game points"
+msgstr "Game points"
+
+msgid "A win at 66 is worth 1 game point if the opponent has at least 33 card points, 2 if they are below 33 with a trick, or 3 if they have no trick. Without a finish at 66, the last trick wins 1 game point if nobody closed the stock."
+msgstr "A win at 66 is worth 1 game point if the opponent has at least 33 card points, 2 if they are below 33 with a trick, or 3 if they have no trick. Without a finish at 66, the last trick wins 1 game point if nobody closed the stock."
+
+msgid "Scoring a closed stock"
+msgstr "Scoring a closed stock"
+
+msgid "If the closer wins at 66, use the opponent’s score at closing in House rules and Classic, or at the end of the hand in Tournament. If the hand ends without the closer winning at 66, the opponent gets 3 if they had no trick at closing, otherwise 2."
+msgstr "If the closer wins at 66, use the opponent’s score at closing in House rules and Classic, or at the end of the hand in Tournament. If the hand ends without the closer winning at 66, the opponent gets 3 if they had no trick at closing, otherwise 2."
+
+msgid "Bummerl and Schneider"
+msgstr "Bummerl and Schneider"
+
+msgid "Both players start at 7. Subtract each hand’s game points from the winner’s score. The first to reach 0 wins the match, and the loser gets one Bummerl. With double Schneider enabled, a loss at 7 earns the loser two Bummerls. Tournament always counts one."
+msgstr "Both players start at 7. Subtract each hand’s game points from the winner’s score. The first to reach 0 wins the match, and the loser gets one Bummerl. With double Schneider enabled, a loss at 7 earns the loser two Bummerls. Tournament always counts one."
+
+msgid "Card point totals and legal cards"
+msgstr "Card point totals and legal cards"
+
+msgid "House rules show your card points. You can also show the opponent’s points and highlight playable cards in Preferences. Classic and Tournament disable these aids. See the profile comparison for trick review."
+msgstr "House rules show your card points. You can also show the opponent’s points and highlight playable cards in Preferences. Classic and Tournament disable these aids. See the profile comparison for trick review."
+
+msgid "Exchange and close after the first completed trick with at least four stock cards. Your tricks and the opponent’s first trick are available for review. That first trick stays face up."
+msgstr "Exchange and close after the first completed trick with at least four stock cards. Your tricks and the opponent’s first trick are available for review. That first trick stays face up."
+
+msgid "Same stock actions as House rules · Soft. Trick review is unavailable."
+msgstr "Same stock actions as House rules · Soft. Trick review is unavailable."
+
+msgid "Exchange from the start with at least two stock cards; close from the start with at least four. Review your own tricks during the hand."
+msgstr "Exchange from the start with at least two stock cards; close from the start with at least four. Review your own tricks during the hand."
+
+msgid "Exchange after the first completed trick with at least four stock cards; close from the start with at least four. No trick review during the hand."
+msgstr "Exchange after the first completed trick with at least four stock cards; close from the start with at least four. No trick review during the hand."
+
+msgid "Stock actions and trick review as in Classic · Soft. Stock closing uses the opponent’s final score on success. Double Schneider is disabled."
+msgstr "Stock actions and trick review as in Classic · Soft. Stock closing uses the opponent’s final score on success. Double Schneider is disabled."
+
+msgid "Stock actions and trick review as in Classic · Sharp. Stock closing uses the opponent’s final score on success. Double Schneider is disabled."
+msgstr "Stock actions and trick review as in Classic · Sharp. Stock closing uses the opponent’s final score on success. Double Schneider is disabled."
