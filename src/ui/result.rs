@@ -10,7 +10,7 @@ pub(super) fn dialog(
     result: HandResult,
     session: &Match,
     theme: &'static FrontTheme,
-) -> (adw::Dialog, gtk::Button) {
+) -> (adw::Dialog, gtk::Button, gtk::Button, Option<gtk::Button>) {
     let partie = session.result();
     let title = match (result.outcome.winner, partie.is_some()) {
         (Player::Local, false) => tr!("You won!"),
@@ -126,9 +126,21 @@ pub(super) fn dialog(
     advance.set_halign(gtk::Align::Center);
     advance.set_height_request(44);
     frame.append(&advance);
+    let alternatives = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    alternatives.set_halign(gtk::Align::Center);
+    let restart = gtk::Button::with_label(&tr!("Restart Match…"));
+    restart.set_height_request(44);
+    alternatives.append(&restart);
+    let new_match = partie.is_none().then(|| {
+        let button = gtk::Button::with_label(&tr!("New Match"));
+        button.set_height_request(44);
+        alternatives.append(&button);
+        button
+    });
+    frame.append(&alternatives);
     dialog.set_child(Some(&frame));
     dialog.set_focus(Some(&advance));
-    (dialog, advance)
+    (dialog, advance, restart, new_match)
 }
 
 fn label(text: &str, class: &str) -> gtk::Label {

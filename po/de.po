@@ -848,3 +848,18 @@ msgstr "Die Hand ist bereits beendet."
 #, rust-format
 #~ msgid "Tricks stay face down in Sharp Schnapsen."
 #~ msgstr "Bei scharfem Schnapsen bleiben die Stiche verdeckt."
+
+msgid "Restart Match…"
+msgstr "Partie neu starten…"
+
+msgid "Restart Match"
+msgstr "Partie neu starten"
+
+msgid "Restart the match?"
+msgstr "Partie neu starten?"
+
+msgid "Start a new match?"
+msgstr "Neue Partie beginnen?"
+
+msgid "The current match score and hands played will be discarded. Bummerl counters will be kept."
+msgstr "Der aktuelle Partiestand und die Anzahl gespielter Hände werden zurückgesetzt. Die Bummerl bleiben erhalten."

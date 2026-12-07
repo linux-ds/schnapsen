@@ -69,14 +69,9 @@ impl Table {
         Ok(())
     }
 
-    pub fn new_match(
-        &mut self,
-        config: MatchConfig,
-        choose_index: impl FnMut(usize) -> usize,
-    ) -> Result<(), DealError> {
-        self.session.new_match_with_config(config, choose_index)?;
+    pub fn replace_match(&mut self, config: MatchConfig, choose_index: impl FnMut(usize) -> usize) {
+        self.session.replace_match(config, choose_index);
         self.reset_hand_ui();
-        Ok(())
     }
 
     pub fn reset_bummerls(&mut self) {
@@ -474,16 +469,14 @@ mod tests {
                 assert!(table.next_hand(ordered).is_err());
                 let loser = result.winner.other();
                 let total = table.session.bummerls(loser);
-                table
-                    .new_match(
-                        MatchConfig {
-                            profile: Variant::Sharp,
-                            schneider: SchneiderRule::Single,
-                            ..MatchConfig::default()
-                        },
-                        ordered,
-                    )
-                    .unwrap();
+                table.replace_match(
+                    MatchConfig {
+                        profile: Variant::Sharp,
+                        schneider: SchneiderRule::Single,
+                        ..MatchConfig::default()
+                    },
+                    ordered,
+                );
                 assert_eq!(table.session.remaining(Player::Local), 7);
                 assert_eq!(table.session.remaining(Player::Opponent), 7);
                 assert_eq!(table.session.bummerls(loser), total);

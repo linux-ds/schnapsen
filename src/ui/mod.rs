@@ -183,6 +183,10 @@ pub fn build_window(app: &adw::Application, preferences: &Preferences) -> adw::A
     });
     options.append(&difficulty);
     options.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
+    let restart_match = gtk::Button::with_label(&tr!("Restart Match…"));
+    let new_match = gtk::Button::with_label(&tr!("New Match"));
+    options.append(&restart_match);
+    options.append(&new_match);
     let reset_bummerls = gtk::Button::with_label(&tr!("Reset Bummerl…"));
     options.append(&reset_bummerls);
     let popover = gtk::Popover::new();
@@ -302,6 +306,16 @@ pub fn build_window(app: &adw::Application, preferences: &Preferences) -> adw::A
         }
         play_timers.refresh();
     });
+    for (button, restart) in [(&restart_match, true), (&new_match, false)] {
+        let turns = timers.clone();
+        let popover = popover.downgrade();
+        button.connect_clicked(move |_| {
+            if let Some(popover) = popover.upgrade() {
+                popover.popdown();
+            }
+            turns.request_match(restart, None);
+        });
+    }
     let reset_timers = timers.clone();
     let reset_popover = popover.downgrade();
     reset_bummerls.connect_clicked(move |_| {
@@ -321,8 +335,10 @@ pub fn build_window(app: &adw::Application, preferences: &Preferences) -> adw::A
         }
     });
     let touch = touch.downgrade();
-    timers.set_advance(move |model| {
-        if model.session().result().is_some() {
+    timers.set_advance(move |model, action| {
+        if action == turn::MatchAction::Restart {
+            model.replace_match(model.session().config(), choose_index);
+        } else if action == turn::MatchAction::New {
             let profile = profiles[family.selected() as usize * 2 + style.selected() as usize];
             let config = MatchConfig {
                 variant: game_variant,
@@ -334,7 +350,7 @@ pub fn build_window(app: &adw::Application, preferences: &Preferences) -> adw::A
                     SchneiderRule::Single
                 },
             };
-            model.new_match(config, choose_index)?;
+            model.replace_match(config, choose_index);
         } else {
             model.next_hand(choose_index)?;
         }

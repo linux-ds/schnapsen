@@ -206,6 +206,11 @@ python3 flatpak-cargo-generator.py -o cargo-sources.json Cargo.lock
 
 ## Änderungsprotokoll
 
+### 2026-12-07 – 0.5.1-01 Partie neu starten
+
+- Das Partiemenü und der Ergebnisdialog bieten Neustart mit aktiver Konfiguration und eine neue Partie mit vorgemerkter Konfiguration an. Beim Verwerfen einer laufenden Partie ist eine Bestätigung erforderlich. Beide Wege teilen neu aus, behalten die Bummerl und aktualisieren den automatischen Spielstand.
+- GNOME SDK 50: Formatprüfung und drei gezielte Regressionstests zu Neustart, Partiefortschritt und verworfenen Timern erfolgreich. Beide gettext-Kataloge mit `msgfmt --check` geprüft. Manuelle GTK-Prüfung offen.
+
 ### 2026-11-28 – Linux-DS-Flatpak-Integration
 
 - GNOME Platform und SDK 50 mit Rust-Erweiterung 25.08 sind der neue Integrationsstandard. App-ID und Desktop-Kategorien bleiben gleich. Die Integrationsversion ist 0.5.1.

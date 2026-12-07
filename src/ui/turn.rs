@@ -20,7 +20,14 @@ use crate::app::{
 
 use super::{design::FrontTheme, result, review, table::Table, window_state};
 
-type AdvanceHand = Box<dyn Fn(&mut Table) -> Result<(), DealError>>;
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum MatchAction {
+    NextHand,
+    Restart,
+    New,
+}
+
+type AdvanceHand = Box<dyn Fn(&mut Table, MatchAction) -> Result<(), DealError>>;
 
 pub(super) struct TableControls {
     pub play: glib::WeakRef<gtk::Button>,
@@ -279,7 +286,10 @@ impl TurnTimers {
         }
     }
 
-    pub fn set_advance(&self, advance: impl Fn(&mut Table) -> Result<(), DealError> + 'static) {
+    pub fn set_advance(
+        &self,
+        advance: impl Fn(&mut Table, MatchAction) -> Result<(), DealError> + 'static,
+    ) {
         self.advance.replace(Some(Box::new(advance)));
     }
 
@@ -361,6 +371,76 @@ impl TurnTimers {
         );
     }
 
+    pub fn request_match(self: &Rc<Self>, restart: bool, result_dialog: Option<&adw::Dialog>) {
+        if self.input_blocked() && result_dialog.is_none() {
+            return;
+        }
+        let action = if restart {
+            MatchAction::Restart
+        } else {
+            MatchAction::New
+        };
+        if !restart && self.state.borrow().session().result().is_some() {
+            self.advance_match(action, result_dialog);
+            return;
+        }
+        let title = if restart {
+            tr!("Restart the match?")
+        } else {
+            tr!("Start a new match?")
+        };
+        let label = if restart {
+            tr!("Restart Match")
+        } else {
+            tr!("New Match")
+        };
+        let dialog = Self::confirmation(
+            &title,
+            &tr!("The current match score and hands played will be discarded. Bummerl counters will be kept."),
+            &label,
+        );
+        let weak = Rc::downgrade(self);
+        let result_ref = result_dialog.map(|dialog| dialog.downgrade());
+        dialog.connect_response(Some("confirm"), move |_, _| {
+            if let Some(timers) = weak.upgrade() {
+                let result = result_ref.as_ref().and_then(glib::WeakRef::upgrade);
+                timers.advance_match(action, result.as_ref());
+            }
+        });
+        if let Some(result_dialog) = result_dialog {
+            dialog.present(Some(result_dialog));
+        } else {
+            self.present_modal(&dialog);
+        }
+    }
+
+    fn advance_match(self: &Rc<Self>, action: MatchAction, dialog: Option<&adw::Dialog>) {
+        let advanced = self
+            .advance
+            .borrow()
+            .as_ref()
+            .is_some_and(|advance| advance(&mut self.state.borrow_mut(), action).is_ok());
+        if advanced {
+            self.cancel();
+            self.autosave();
+            if let Some(dialog) = dialog {
+                dialog.force_close();
+            } else {
+                self.refresh();
+            }
+        }
+    }
+
+    fn confirmation(title: &str, body: &str, action: &str) -> adw::AlertDialog {
+        let dialog = adw::AlertDialog::new(Some(title), Some(body));
+        dialog.set_presentation_mode(adw::DialogPresentationMode::Floating);
+        dialog.add_responses(&[("cancel", &tr!("Cancel")), ("confirm", action)]);
+        dialog.set_close_response("cancel");
+        dialog.set_default_response(Some("cancel"));
+        dialog.set_response_appearance("confirm", adw::ResponseAppearance::Destructive);
+        dialog
+    }
+
     fn confirm(
         self: &Rc<Self>,
         title: &str,
@@ -368,12 +448,7 @@ impl TurnTimers {
         action: &str,
         apply: impl Fn(&Self) + 'static,
     ) {
-        let dialog = adw::AlertDialog::new(Some(title), Some(body));
-        dialog.set_presentation_mode(adw::DialogPresentationMode::Floating);
-        dialog.add_responses(&[("cancel", &tr!("Cancel")), ("confirm", action)]);
-        dialog.set_close_response("cancel");
-        dialog.set_default_response(Some("cancel"));
-        dialog.set_response_appearance("confirm", adw::ResponseAppearance::Destructive);
+        let dialog = Self::confirmation(title, body, action);
         let timers = Rc::downgrade(self);
         dialog.connect_response(Some("confirm"), move |_, _| {
             if let Some(timers) = timers.upgrade() {
@@ -537,28 +612,33 @@ impl TurnTimers {
         self.controls.update(&table);
         self.update_effects((table.announcement(), table.exchange()));
         if let Some(hand) = table.result() {
-            let (dialog, advance) = result::dialog(hand, session, table.design().front);
+            let (dialog, advance, restart, new_match) =
+                result::dialog(hand, session, table.design().front);
+            let action = if session.result().is_some() {
+                MatchAction::New
+            } else {
+                MatchAction::NextHand
+            };
             drop(table);
             let weak = Rc::downgrade(self);
             let dialog_ref = dialog.downgrade();
-            advance.connect_clicked(move |button| {
-                let (Some(timers), Some(dialog)) = (weak.upgrade(), dialog_ref.upgrade()) else {
-                    return;
-                };
-                button.set_sensitive(false);
-                let advanced = timers
-                    .advance
-                    .borrow()
-                    .as_ref()
-                    .is_some_and(|advance| advance(&mut timers.state.borrow_mut()).is_ok());
-                if advanced {
-                    timers.autosave();
-                    timers.cancel();
-                    dialog.force_close();
-                } else {
-                    button.set_sensitive(true);
+            advance.connect_clicked(move |_| {
+                if let (Some(timers), Some(dialog)) = (weak.upgrade(), dialog_ref.upgrade()) {
+                    timers.advance_match(action, Some(&dialog));
                 }
             });
+            for (button, restart) in [(Some(restart), true), (new_match, false)] {
+                if let Some(button) = button {
+                    let weak = Rc::downgrade(self);
+                    let dialog_ref = dialog.downgrade();
+                    button.connect_clicked(move |_| {
+                        if let (Some(timers), Some(dialog)) = (weak.upgrade(), dialog_ref.upgrade())
+                        {
+                            timers.request_match(restart, Some(&dialog));
+                        }
+                    });
+                }
+            }
             self.present_modal(&dialog);
             return;
         }

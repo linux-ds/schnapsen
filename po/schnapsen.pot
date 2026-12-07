@@ -831,3 +831,18 @@ msgstr ""
 #, rust-format
 msgid "The hand is already over."
 msgstr ""
+
+msgid "Restart Match…"
+msgstr ""
+
+msgid "Restart Match"
+msgstr ""
+
+msgid "Restart the match?"
+msgstr ""
+
+msgid "Start a new match?"
+msgstr ""
+
+msgid "The current match score and hands played will be discarded. Bummerl counters will be kept."
+msgstr ""

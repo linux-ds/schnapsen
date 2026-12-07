@@ -275,9 +275,14 @@ impl Match {
         if self.result.is_none() {
             return Err(DealError::MatchInProgress);
         }
+        self.replace_match(config, choose_index);
+        Ok(())
+    }
+
+    /// Starts a fresh match after the caller has confirmed any abandonment.
+    pub fn replace_match(&mut self, config: MatchConfig, choose_index: impl FnMut(usize) -> usize) {
         *self =
             Self::with_initial_bummerls(self.forehand.other(), config, self.bummerls, choose_index);
-        Ok(())
     }
 
     pub fn play_card(&mut self, player: Player, card: Card) -> Result<(), PlayError> {
@@ -680,6 +685,41 @@ mod tests {
         assert_eq!(game.hand().variant(), selection.profile);
         assert_eq!(game.hand().game_variant(), selection.variant);
         assert_eq!(game.bummerls(Player::Opponent), 2);
+    }
+
+    #[test]
+    fn replacing_an_active_match_resets_progress_and_preserves_bummerls() {
+        use super::super::rules::{Difficulty, RuleProfile};
+
+        let active = MatchConfig {
+            profile: RuleProfile::Sharp,
+            difficulty: Difficulty::Hard,
+            schneider: SchneiderRule::Single,
+            ..MatchConfig::default()
+        };
+        let draft = MatchConfig::default();
+        for config in [active, draft] {
+            let mut game = Match::with_initial_bummerls(Player::Local, active, [2, 3], ordered);
+            game.account_outcome(points(Player::Local, 2));
+            game.next_hand(ordered).unwrap();
+            let player = game.forehand();
+            let card = game.hand().legal_cards(player)[0];
+            game.play_card(player, card).unwrap();
+
+            game.replace_match(config, |_| 0);
+
+            assert_eq!(game.config(), config);
+            assert_eq!(game.remaining, [7, 7]);
+            assert_eq!(game.completed_hands(), 0);
+            assert_eq!(game.bummerls, [2, 3]);
+            assert_eq!(game.forehand(), player.other());
+            assert!(game.result().is_none());
+            assert!(game.validate_snapshot());
+            assert_eq!(
+                game,
+                Match::with_initial_bummerls(player.other(), config, [2, 3], |_| 0)
+            );
+        }
     }
 
     #[test]
