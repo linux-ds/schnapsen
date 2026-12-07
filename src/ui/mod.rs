@@ -414,7 +414,10 @@ pub fn build_window(app: &adw::Application, preferences: &Preferences) -> adw::A
     let preferences_model = Rc::downgrade(&state);
     table.set_draw_func(move |area, cr, width, height| {
         let state = state.borrow();
-        let placements = layout::arrange(&state, width.into(), height.into());
+        let mut placements = layout::arrange(&state, width.into(), height.into());
+        if let Some((card, dx, dy)) = state.mouse_drag.and_then(input::MouseDrag::preview) {
+            layout::offset_hand_card(&mut placements, card, dx, dy);
+        }
         let focus = state.focus().filter(|_| area.has_visible_focus());
         if let Err(error) = paint::table(cr, &placements, focus, state.design()).and_then(|()| {
             if state.session().config().profile.allows_own_eyes() {

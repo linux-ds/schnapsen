@@ -16,6 +16,33 @@ enum Target {
     Tricks(Player),
 }
 
+#[derive(Clone, Copy)]
+pub(super) struct MouseDrag {
+    card: Card,
+    height: f64,
+    offset: Option<(f64, f64)>,
+}
+
+impl MouseDrag {
+    fn update(&mut self, dx: f64, dy: f64) -> bool {
+        if self.offset.is_none() && is_tap(dx, dy, self.height) {
+            return false;
+        }
+        self.offset = Some((dx, dy));
+        true
+    }
+
+    pub fn preview(self) -> Option<(Card, f64, f64)> {
+        self.offset.map(|(dx, dy)| (self.card, dx, dy))
+    }
+
+    fn release(self, table: &mut Table, dx: f64, dy: f64) {
+        if is_upward_swipe(dx, dy, self.height) {
+            table.swipe(self.card);
+        }
+    }
+}
+
 pub(super) fn attach(
     area: &gtk::DrawingArea,
     state: &Rc<RefCell<Table>>,
@@ -135,6 +162,7 @@ pub(super) fn attach(
         turns.refresh();
     });
     area.add_controller(mouse);
+    attach_mouse_drag(area, state, timers);
 
     let touch = gtk::GestureDrag::new();
     touch.set_touch_only(true);
@@ -196,6 +224,98 @@ pub(super) fn attach(
     touch
 }
 
+fn attach_mouse_drag(area: &gtk::DrawingArea, state: &Rc<RefCell<Table>>, timers: &Rc<TurnTimers>) {
+    let drag = gtk::GestureDrag::new();
+    drag.set_button(gdk::BUTTON_PRIMARY);
+    // Claim a drag before the click controller sees the release. A tap remains
+    // unclaimed so the existing single- and double-click handling still runs.
+    drag.set_propagation_phase(gtk::PropagationPhase::Capture);
+    let model = state.clone();
+    let turns = timers.clone();
+    drag.connect_drag_begin(move |gesture, x, y| {
+        if turns.input_blocked()
+            || !gesture.current_event().is_some_and(|event| {
+                event.event_type() == gdk::EventType::ButtonPress
+                    && event
+                        .device()
+                        .is_some_and(|device| device.source() != gdk::InputSource::Touchscreen)
+            })
+        {
+            return;
+        }
+        let Some(widget) = gesture.widget() else {
+            return;
+        };
+        let mut table = model.borrow_mut();
+        if let Some((Target::Hand(card), height)) = target_at(&widget, &table, x, y) {
+            table.mouse_drag = Some(MouseDrag {
+                card,
+                height,
+                offset: None,
+            });
+        }
+    });
+    let model = state.clone();
+    drag.connect_drag_update(move |gesture, dx, dy| {
+        let claim = {
+            let mut table = model.borrow_mut();
+            let Some(drag) = table.mouse_drag.as_mut() else {
+                return;
+            };
+            let started = drag.offset.is_some();
+            if !drag.update(dx, dy) {
+                return;
+            }
+            table.cancel_mouse_click();
+            !started
+        };
+        if claim {
+            gesture.set_state(gtk::EventSequenceState::Claimed);
+        }
+        if let Some(widget) = gesture.widget() {
+            widget.queue_draw();
+        }
+    });
+    let model = state.clone();
+    drag.connect_cancel(move |gesture, _| {
+        model.borrow_mut().mouse_drag = None;
+        if let Some(widget) = gesture.widget() {
+            widget.queue_draw();
+        }
+    });
+    let model = state.clone();
+    let turns = timers.clone();
+    drag.connect_drag_end(move |gesture, dx, dy| {
+        let Some(mut pending) = model.borrow_mut().mouse_drag.take() else {
+            return;
+        };
+        if !pending.update(dx, dy) {
+            return;
+        }
+        gesture.set_state(gtk::EventSequenceState::Claimed);
+        if let Some(widget) = gesture.widget() {
+            widget.queue_draw();
+        }
+        if turns.input_blocked()
+            || !gesture
+                .current_event()
+                .is_some_and(|event| event.event_type() == gdk::EventType::ButtonRelease)
+        {
+            return;
+        }
+        {
+            let mut table = model.borrow_mut();
+            table.cancel_mouse_click();
+            pending.release(&mut table, dx, dy);
+        }
+        if let Some(widget) = gesture.widget() {
+            widget.grab_focus();
+        }
+        turns.refresh();
+    });
+    area.add_controller(drag);
+}
+
 fn target_at(widget: &gtk::Widget, state: &Table, x: f64, y: f64) -> Option<(Target, f64)> {
     let placements = layout::arrange(state, widget.width().into(), widget.height().into());
     layout::hand_at(&placements, x, y)
@@ -221,6 +341,86 @@ fn is_upward_swipe(dx: f64, dy: f64, height: f64) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn local_table() -> Table {
+        use schnapsen::core::{match_play::Match, rules::MatchConfig};
+
+        Table::new(Match::with_config(
+            Player::Local,
+            MatchConfig::default(),
+            |upper| upper - 1,
+        ))
+    }
+
+    #[test]
+    fn mouse_drag_moves_only_the_grabbed_card_and_uses_its_height() {
+        let table = local_table();
+        let card = table.view().hand[0];
+        for (width, height) in [(560.0, 400.0), (3840.0, 2160.0)] {
+            let mut placements = layout::arrange(&table, width, height);
+            let original: Vec<_> = placements.iter().map(|entry| entry.rect).collect();
+            let index = placements
+                .iter()
+                .position(|entry| {
+                    entry.in_hand && matches!(entry.face, layout::Face::Front(held) if held == card)
+                })
+                .unwrap();
+            let rect = original[index];
+            let mut drag = MouseDrag {
+                card,
+                height: rect.height(),
+                offset: None,
+            };
+            assert!(!drag.update(0.0, -0.07 * rect.height()));
+            assert!(drag.preview().is_none());
+
+            let dy = -0.33 * rect.height();
+            assert!(drag.update(5.0, dy));
+            let (card, dx, dy) = drag.preview().unwrap();
+            layout::offset_hand_card(&mut placements, card, dx, dy);
+            let moved = placements.pop().unwrap();
+            assert!(matches!(moved.face, layout::Face::Front(held) if held == card));
+            assert_eq!(
+                moved.rect,
+                layout::Rect::new(rect.x + dx, rect.y + dy, rect.width)
+            );
+            assert!(placements.iter().map(|entry| entry.rect).eq(original
+                .into_iter()
+                .enumerate()
+                .filter_map(|(i, rect)| (i != index).then_some(rect))));
+        }
+    }
+
+    #[test]
+    fn mouse_drag_rejects_short_or_blocked_drops_and_plays_at_most_once() {
+        let mut table = local_table();
+        let card = table.view().hand[0];
+        let other = table.view().hand[1];
+        let drag = MouseDrag {
+            card,
+            height: 100.0,
+            offset: Some((0.0, -40.0)),
+        };
+        let original = table.session().clone();
+
+        drag.release(&mut table, 0.0, -31.0);
+        assert!(table.selection().is_empty());
+        assert_eq!(table.session(), &original);
+
+        table.toggle(card);
+        table.toggle(other);
+        drag.release(&mut table, 0.0, -32.0);
+        assert_eq!(table.selection(), [card, other]);
+        assert_eq!(table.session(), &original);
+
+        table.toggle(other);
+        drag.release(&mut table, 0.0, -32.0);
+        let played = table.session().clone();
+        assert_eq!(table.view().played, [(Player::Local, card)]);
+        assert!(!table.view().hand.contains(&card));
+        drag.release(&mut table, 0.0, -40.0);
+        assert_eq!(table.session(), &played);
+    }
 
     #[test]
     fn touch_distinguishes_taps_and_upward_swipes() {

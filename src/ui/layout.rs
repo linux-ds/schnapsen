@@ -55,6 +55,17 @@ pub(super) struct Placement {
     pub highlighted: bool,
 }
 
+pub(super) fn offset_hand_card(placements: &mut Vec<Placement>, card: Card, dx: f64, dy: f64) {
+    if let Some(index) = placements.iter().position(|entry| {
+        entry.in_hand && matches!(entry.face, Face::Front(identity) if identity == card)
+    }) {
+        let mut entry = placements.remove(index);
+        entry.rect.x += dx;
+        entry.rect.y += dy;
+        placements.push(entry);
+    }
+}
+
 fn placement_at(placements: &[Placement], x: f64, y: f64) -> Option<&Placement> {
     placements.iter().rev().find(|entry| {
         let rect = entry.rect;

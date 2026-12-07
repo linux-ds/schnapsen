@@ -489,7 +489,7 @@ impl TurnTimers {
         };
         let previous_focus = GtkWindowExt::focus(&window).map(|widget| widget.downgrade());
         self.modal_open.set(true);
-        self.state.borrow_mut().cancel_mouse_click();
+        self.cancel_pointer_input();
         self.dismiss_feedback();
 
         let weak = Rc::downgrade(self);
@@ -528,6 +528,17 @@ impl TurnTimers {
         }
     }
 
+    fn cancel_pointer_input(&self) {
+        {
+            let mut table = self.state.borrow_mut();
+            table.cancel_mouse_click();
+            table.mouse_drag = None;
+        }
+        if let Some(area) = self.area.upgrade() {
+            area.queue_draw();
+        }
+    }
+
     fn present_modal(self: &Rc<Self>, dialog: &impl IsA<adw::Dialog>) {
         if self.input_blocked() {
             return;
@@ -546,7 +557,7 @@ impl TurnTimers {
             }
         });
         self.modal_open.set(true);
-        self.state.borrow_mut().cancel_mouse_click();
+        self.cancel_pointer_input();
         if let Some(source) = self.pending.take() {
             source.remove();
         }

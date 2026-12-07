@@ -11,7 +11,7 @@ use schnapsen::{
     },
 };
 
-use super::design::CardDesign;
+use super::{design::CardDesign, input::MouseDrag};
 
 pub(super) struct Table {
     session: Match,
@@ -20,6 +20,7 @@ pub(super) struct Table {
     focus: Option<Card>,
     show_legal: bool,
     show_opponent_eyes: bool,
+    pub(super) mouse_drag: Option<MouseDrag>,
     first_click: Option<(Card, Option<[Card; 2]>)>,
     play_error: Option<PlayError>,
     visible_announcement: Option<Announcement>,
@@ -37,6 +38,7 @@ impl Table {
             focus,
             show_legal: false,
             show_opponent_eyes: false,
+            mouse_drag: None,
             first_click: None,
             play_error: None,
             visible_announcement: None,
@@ -196,6 +198,7 @@ impl Table {
 
     pub fn clear_selection(&mut self) {
         self.selected.clear();
+        self.mouse_drag = None;
         self.cancel_mouse_click();
     }
 

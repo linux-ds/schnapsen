@@ -206,6 +206,11 @@ python3 flatpak-cargo-generator.py -o cargo-sources.json Cargo.lock
 
 ## Änderungsprotokoll
 
+### 2026-12-07 – 0.5.1-05 Karten per Maus ziehen
+
+- Linker Maus-Drag bewegt nur die gegriffene Handkarte. Für das Ausspielen gilt wie bei Touch ein überwiegend aufwärts gerichteter Weg von mindestens 32 % der Kartenhöhe. Kurze und ungültige Versuche lassen die Kartenposition und Auswahl bestehen. Modale Dialoge verwerfen laufende Drags.
+- Formatprüfung und sieben gezielte Regressionstests im GNOME SDK 50 bestanden. Geprüft wurden Drag und Touch, Vorschau bei 560 × 400 und 3840 × 2160, Doppelklick, Ausspielschutz und Timerabbruch. Manuelle GTK-Eingabeprüfung offen.
+
 ### 2026-12-07 – Partieaktionen vereinheitlicht
 
 - Partiemenü und Ergebnisdialog bieten „Neue Partie“ mit der gewählten Konfiguration an. Die Bestätigung bietet optional „Auch Bummerl zurücksetzen“. Der separate Bummerl-Reset bleibt im Partiemenü. Der neue Zustand wird automatisch gespeichert.
